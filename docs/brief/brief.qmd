@@ -51,7 +51,16 @@ format:
     #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
   ] },
   numbering: "1",
-  number-align: center,
+  footer: context {
+    set text(size: 8.5pt)
+    if counter(page).get().first() == 1 {
+      line(length: 28%, stroke: 0.4pt + rgb("#999999"))
+      v(-0.4em)
+      text(fill: rgb("#444444"))[Code, data and reproduction steps: #link("https://github.com/rkesseku/llm-eval-harness")[github.com/rkesseku/llm-eval-harness]]
+      v(-0.1em)
+    }
+    align(center, counter(page).display("1"))
+  },
 )
 #let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
   #set text(size: 9.6pt)
@@ -68,8 +77,6 @@ format:
   #text(size: 11.5pt, style: "italic")[Catching quality, safety, latency and cost regressions in CI before they ship]
   #v(0.9em)
   #text(size: 11pt)[Reagan Kesseku, Ph.D.]
-  #linebreak()
-  #text(size: 9.5pt)[Independent portfolio project #h(0.4em)·#h(0.4em) #link("https://github.com/rkesseku/llm-eval-harness")[github.com/rkesseku/llm-eval-harness]]
   #v(0.2em)
 ]
 #v(0.6em)
@@ -129,7 +136,7 @@ Graders run at temperature 0 and must return strict JSON. Markdown fences are st
 
 # Results
 
-Every number in this section was produced by running the code in this repository through `docs/brief/make_figures.py`. None of it measures a real model, because the offline suite's answers and grader scores are scripted. The results show that the harness and gate behave as designed, not how good any model is.
+Every number in this section was produced by running the code in this repository through `docs/brief/run_experiments.py`, and the figures are drawn from its output files by `docs/brief/make_figures.R`. None of it measures a real model, because the offline suite's answers and grader scores are scripted. The results show that the harness and gate behave as designed, not how good any model is.
 
 ## Test suite and gate baseline
 
@@ -196,7 +203,8 @@ llm-eval run --suite examples/ci/suite.yaml \
 echo $?    # 0 = pass, 1 = gate failed, 2 = usage/config error
 
 # Reproduce the numbers and figures in this brief
-python docs/brief/make_figures.py
+python docs/brief/run_experiments.py
+Rscript docs/brief/make_figures.R
 ```
 
 To evaluate a real model, set `GROQ_API_KEY` in `.env` and switch `system_client` and `grader_client` in the suite to `type: groq`.

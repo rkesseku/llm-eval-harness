@@ -113,8 +113,8 @@ def main() -> int:
     print("=" * 78)
 
     # System-under-test and grader: same model here, different roles.
-    sut = GroqClient(model="llama-3.3-70b-versatile")
-    grader = GroqClient(model="llama-3.3-70b-versatile")
+    sut = GroqClient(model="openai/gpt-oss-120b")
+    grader = GroqClient(model="openai/gpt-oss-120b")
 
     evaluators = [
         CorrectnessEvaluator(grader, pass_threshold=0.75),

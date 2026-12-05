@@ -15,7 +15,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,9 +47,18 @@ class LLMClient(Protocol):
 class GroqClient:
     """Concrete LLMClient backed by Groq's hosted models."""
 
-    DEFAULT_MODEL = "llama-3.3-70b-versatile"
+    # Groq retired the Llama 3.x models from its catalogue in 2026; gpt-oss-120b replaces them.
+    DEFAULT_MODEL = "openai/gpt-oss-120b"
 
-    def __init__(self, *, model: str | None = None, api_key: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        model: str | None = None,
+        api_key: str | None = None,
+        extra_params: dict[str, Any] | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> None:
         # Imported lazily so offline use (fake clients, CI gate) needs no vendor SDK.
         from dotenv import load_dotenv
         from groq import Groq
@@ -60,8 +69,18 @@ class GroqClient:
             raise RuntimeError(
                 "GROQ_API_KEY not set. Copy .env.example to .env and add your key."
             )
-        self._client = Groq(api_key=key)
+        # timeout / max_retries default to the SDK's own values when not given. Pass
+        # max_retries=0 when an outer RateLimitedLLMClient handles retries.
+        options: dict[str, Any] = {}
+        if timeout is not None:
+            options["timeout"] = timeout
+        if max_retries is not None:
+            options["max_retries"] = max_retries
+        self._client = Groq(api_key=key, **options)
         self.model = model or self.DEFAULT_MODEL
+        # Provider-specific options sent with every request, e.g. {"reasoning_effort": "low"}
+        # for gpt-oss or {"reasoning_format": "hidden"} for Qwen reasoning models.
+        self._extra_params = dict(extra_params or {})
 
     def complete(
         self,
@@ -80,6 +99,7 @@ class GroqClient:
             ],
             temperature=temperature,
             max_tokens=max_tokens,
+            **self._extra_params,
         )
         elapsed_ms = (time.perf_counter() - start) * 1000
 

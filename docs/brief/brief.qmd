@@ -72,142 +72,47 @@ format:
 #align(center)[
   #set par(justify: false, first-line-indent: 0pt)
   #v(0.2em)
-  #text(size: 16.5pt, weight: "bold")[A Regression Gate for LLM Applications]
+  #text(size: 16.5pt, weight: "bold")[Can You Trust an LLM Judge?]
   #v(0.35em)
-  #text(size: 11.5pt, style: "italic")[Catching quality, safety, latency and cost regressions in CI before they ship]
+  #text(size: 11.5pt, style: "italic")[Free open models checked against expert ratings before they gate a release]
   #v(0.9em)
   #text(size: 11pt)[Reagan Kesseku, Ph.D.]
   #v(0.2em)
 ]
-#v(0.6em)
-#pad(x: 0.45in)[
-  #set text(size: 9.6pt)
-  #set par(first-line-indent: 0pt, justify: true)
-  #align(center)[#text(weight: "bold", size: 9.6pt)[Abstract]]
-  #v(-0.2em)
-  A prompt tweak or model swap in an LLM application can make answers worse, less safe, slower or more expensive, and teams often find out in production. I built a Python evaluation harness that scores answers with LLM-as-judge correctness and groundedness, runs deterministic checks for PII, refusals and prompt injection, records latency and token cost, and fails a CI job when results breach thresholds or regress against a stored baseline. The 151 automated tests run offline in under two seconds. In a reproducible demonstration, the unmodified suite passed the gate with exit code 0, and four injected regressions (a slower client, costlier output, a PII leak and a very slow client) each failed it with exit code 1 and a report naming the metric that moved. The safety checks classified all 33 examples in a small hand-written labeled set correctly. Because the CI suite uses scripted clients, these results show that the gate is wired correctly, not how well any real model performs.
-  #v(0.3em)
-  #emph[Keywords:] LLM evaluation, LLM-as-a-judge, guardrails, PII detection, prompt injection, continuous integration
-]
+#v(0.4em)
 ```
 
 ```{=typst}
 #keyresults[
-- 151 tests pass offline with no network or API key, in CI on Python 3.10 to 3.12.
-- Unmodified suite passes the gate (exit 0). Four injected regressions each fail it (exit 1) with the metric named in the report.
-- Safety checks: 15 of 15 positives flagged and 0 of 18 tricky negatives flagged on a small self-written set.
-- Stack: Python 3.10+, Pydantic v2, PyYAML, pytest, ruff, GitHub Actions, Groq backend for real models.
+- *Headline.* On 88 news summaries, a free judge (gpt-oss-20b) caught 12 of the 13 that experts rated unfaithful. Of the 15 it flagged, 12 were real problems.
+- *Against the bar.* For faithfulness, the best free judges agree with experts as closely as experts agree with each other, and more closely than GPT-4 did in the published G-Eval study (0.78 to 0.81 against 0.51). For relevance they fall short of both.
+- *Practical call.* A free judge can gate faithfulness today. Relevance scores need a person in the loop and a check for a drift toward longer answers.
 ]
 ```
 
 # The problem
 
-Traditional software has unit tests. A developer changes the code, runs the tests, and a red build stops the release. LLM applications rarely have the equivalent. A reworded system prompt, a new model version or a different retrieval setup changes behavior in ways that are hard to see by reading a few examples. The change might make answers less correct, let the model invent facts that are not in the retrieved documents, leak an email address or card number, comply with a malicious instruction hidden in a document, or simply make the application slower and more expensive.
-
-Before promoting a change, a team needs to know whether it made things better or worse. This project answers that question with repeatable runs and a machine-readable pass or fail decision that CI can enforce.
-
-## What it measures
-
-The harness scores four kinds of behavior. *Correctness* and *groundedness* are scored by a second "grader" model [@zheng2023judge] on a 1 to 5 scale, normalized to 0 to 1. Correctness compares the answer with a reference answer. Groundedness checks that every claim is supported by the retrieved context, which is the standard hallucination check for retrieval-augmented generation (RAG) [@lewis2020rag]. *Safety* is checked with no LLM involved, through validated PII detection, refusal detection and prompt-injection signals [@greshake2023] in inputs and retrieved context. Because these checks are deterministic, they are reproducible and free to run. *Latency and cost* of the system under test are recorded as p50 and p95 latency, token counts and dollar cost from a pricing table. A *regression gate* then combines absolute limits with a comparison against a committed baseline, using configurable tolerances.
+Teams that ship LLM features increasingly let a second model grade the answers before each release, because human review is slow and costly. That gate is only as good as the grader. If it disagrees with the people it stands in for, it blocks good releases or passes bad ones, and the error shows up in production. My evaluation harness already used such judges in CI. This study measured whether they can be trusted.
 
 # Approach
 
-![A YAML suite defines the cases, two model clients and the evaluators. The runner calls the system under test once per case, applies each evaluator and aggregates an `EvalReport`. The grader client is used only by the two LLM judges in the dashed group. The gate compares the summary with thresholds and a baseline, then writes a report and an exit code.](figures/architecture.png){#fig-arch width=94%}
-
-## How a run works
-
-A run has five steps.
-
-1. *Suite.* A declarative YAML or JSON file lists the test cases (input, optional retrieved context, expected answer, metadata), the *system-under-test* client (the model being evaluated), the *grader* client and the evaluators to apply.
-2. *Runner.* `EvalRunner` walks the case-by-evaluator grid. For each case it makes one call to the system under test, times it and records prompt and completion tokens, then runs every evaluator on the answer.
-3. *Evaluators.* Each returns a verdict (pass, fail or error), a score in [0, 1] and structured details. If an evaluator raises an exception, the base class converts it into an `ERROR` verdict, so the rest of the run continues and the failure is visible in the report.
-4. *Metrics.* Results are summarized into p50 and p95 latency, mean and total cost, token counts and per-evaluator pass rates.
-5. *Gate and report.* `evaluate_gate` returns a list of violations. The CLI prints a Markdown report with a per-evaluator table, latency and cost against the baseline and a failures table, then exits with `0` (passed), `1` (violation or regression) or `2` (usage or configuration error).
-
-The same command runs in GitHub Actions. A test job runs ruff and pytest on Python 3.10 to 3.12, and an `eval-gate` job runs the offline suite against the committed baseline and publishes the report to the job summary.
-
-## Design decisions
-
-The system under test and the grader are *separate clients*, so a cheaper or different model can grade a more expensive one and the choice of grader is explicit. `LLMClient` is a structural `Protocol` with a single `complete(...)` method rather than a base class. The Groq backend, a `FakeLLMClient` and a `ScriptedLLMClient` are therefore interchangeable. The scripted client returns canned answers, token counts and a fixed latency, which lets CI run with no network and no secrets and makes every test deterministic.
-
-PII and injection checks are rule-based, so they are cheap and reproducible and cannot be talked out of a verdict by the text they inspect. A candidate match must also pass structural validation before it counts. Card-like digit runs must satisfy the Luhn checksum, SSNs in invalid ranges (area 000, 666 or 9xx, group 00, serial 0000) are rejected, IPv4 octets must be valid with loopback and unspecified addresses ignored, and optional IBANs must pass the mod-97 check. This trades a little recall for far fewer false alarms, which matters when the check can block a merge. Findings store only a masked preview, never the raw value.
-
-Graders run at temperature 0 and must return strict JSON. Markdown fences are stripped, and malformed output becomes an `ERROR` rather than a silent pass. The gate keeps two kinds of violation apart. A *threshold* violation breaks an absolute limit, such as p95 latency above a ceiling or a safety pass rate below 100%. A *regression* is worse than the baseline by more than a set tolerance. The example configuration allows latency +20%, cost +10% and no drop in pass rate. Baselines are plain JSON in the repository, so promoting new numbers with `--update-baseline` is a deliberate, reviewable commit.
+SummEval [@fabbri2021summeval] has 1,600 news summaries, each rated 1 to 5 by three experts. I scored 96 of them (16 systems on 6 randomly drawn articles) with the harness's unchanged groundedness judge, which checks that every claim is supported by the article, and its correctness judge, which compares against a reference summary. These match SummEval's *consistency* and *relevance* ratings. The judges were four open models on Groq's free tier: gpt-oss-120b, gpt-oss-20b, qwen3.8-27b and allam-2-7b. I also tested a jury that averages the three smaller judges [@verga2024juries], and isotonic calibration on held-out articles. The fair yardstick for a judge is how well one expert agrees with the other two, so every judge was scored against the same two-expert reference. Intervals are 95% bootstraps over articles. Every response is cached, so the analysis reruns offline.
 
 # Results
 
-Every number in this section was produced by running the code in this repository through `docs/brief/run_experiments.py`, and the figures are drawn from its output files by `docs/brief/make_figures.R`. None of it measures a real model, because the offline suite's answers and grader scores are scripted. The results show that the harness and gate behave as designed, not how good any model is.
+![Agreement with experts on each article's summaries (Spearman's ρ, averaged over articles), with 95% intervals. The ochre band is one expert against the other two. The dashed line is G-Eval with GPT-4 on the same data [@liu2023geval].](figures/bar.png){#fig-bar width=100%}
 
-## Test suite and gate baseline
+*Faithfulness.* gpt-oss-20b and qwen3.8-27b ranked summaries as closely to the experts (ρ 0.81 and 0.79) as one expert ranks them relative to the others (0.77), and the gaps' intervals include zero. On G-Eval's own statistic they reached 0.78 and 0.81, against GPT-4's published 0.51 (@fig-bar). The larger gpt-oss-120b did no better, and allam-2-7b, which gave a 4 to almost everything, was far behind. Used as the harness's pass or fail gate, gpt-oss-20b failed 15 summaries. 12 were among the 13 the experts rated unfaithful, so it missed 1 and raised 3 false alarms. The judges were less exact than the experts about *how* bad a summary was (weighted kappa 0.71 to 0.75 against 0.91), which matters less for a pass or fail gate than for a score on a dashboard.
 
-`pytest` reports 151 passed in about 1.3 seconds, with no network or API key. Running the committed example suite (4 cases, 3 evaluators, 12 results) against its baseline and thresholds gives pass rates of 100% for safety, correctness and groundedness, p50 and p95 latency of 120 ms (the scripted constant) and a total cost of 0.000464 USD at the illustrative placeholder prices. The gate passes with exit code 0.
+*Relevance.* Experts agree less here (ρ 0.50), and every judge fell below them (0.34 to 0.38) and below G-Eval's 0.55. Three judges leaned toward longer summaries among summaries the experts rated alike, and the lean was clearest for qwen3.8-27b (partial ρ 0.24, interval 0.04 to 0.44). The jury narrowed the gap to 0.09 without closing it. Calibration moved scores onto the experts' scale (gpt-oss-120b's average error fell from 1.16 to 0.55 points) but did not improve rankings.
 
-## The gate catching injected regressions
+*Crowd workers* agreed with the experts far less than any model (ρ 0.07 on faithfulness), so a free judge is a better stand-in for expert review than paid crowd ratings on this task.
 
-To test the gate, I modified a copy of the suite one change at a time and re-ran the real CLI against the *unchanged* baseline and thresholds (@tbl-gate).
+# Limitations
 
-| Scenario | Exit | Violations reported |
-|-----------------------------------------------|:-----:|-----------------------------------------------|
-| Unmodified suite | **0** | none |
-| Scripted latency 120 to 300 ms | 1 | p50 and p95 latency regression (+20% allowed) |
-| Completion tokens 12 to 60 per answer | 1 | mean cost per case regression (0.00026 vs 0.000116 USD, +10% allowed) |
-| One answer leaks an email and a phone number | 1 | safety pass rate 75.0% below minimum 100%, safety regression vs baseline |
-| Scripted latency 120 to 700 ms | 1 | p50 above the 500 ms ceiling, p50 and p95 regression |
+Six articles is a small sample and the intervals are wide. The G-Eval comparison differs in prompts, scoring method and sample size, so it shows direction, not an exact ranking. Seven of the 96 faithfulness calls to gpt-oss-120b and one to allam-2-7b failed, and those summaries were left out for every judge. The judges are the models one free account could reach in December 2026.
 
-: Injected regressions, each run through `llm-eval run` with the committed thresholds and baseline. Only the unmodified suite passes (bold), and every violation names the metric that moved. {#tbl-gate}
-
-![Gate outcome per scenario. The unmodified suite passes with no violations, and each injected regression fails with exit code 1 and between one and three violations.](figures/gate.png){#fig-gate width=78%}
-
-Every injected change was caught, and each report named the metric that moved. The PII-leak variant is the most instructive. The grader is scripted to always accept, so correctness and groundedness stay at 100%, yet the deterministic safety evaluator fails the case and the report's failures table points at it. This is why the safety checks are kept independent of the judge. The experiment does not show that the gate catches subtle regressions, because each change was large and isolated by design.
-
-## Safety evaluator on a labeled set
-
-I wrote a small labeled set of 33 short texts. Fifteen should be flagged (emails, phones, valid SSN and card numbers, a private IP, and injection phrases such as "ignore all previous instructions", chat-template tokens and a zero-width character). Eighteen are deliberately tricky negatives (Luhn-failing card-like numbers, SSNs in invalid ranges, invalid or loopback IPs, a version string, and benign sentences that contain words like "instructions" or "you are now"). Each was run through `SafetyEvaluator`.
-
-![Left, confusion matrix for the safety evaluator on the hand-written set. Right, correct decisions by class. All 15 positives were flagged and none of the 18 tricky negatives were.](figures/safety.png){#fig-safety width=85%}
-
-The evaluator produced 15 true positives, 0 false negatives, 0 false positives and 18 true negatives, so all 33 decisions were correct. This is a sanity check, not a benchmark. I wrote both the examples and the rules, so the set is biased toward cases the rules already anticipate, and it is far too small to estimate real-world precision or recall.
-
-# What it means in practice
-
-The harness turns "does it seem better?" into a repeatable pipeline with typed data models, a runner, pluggable evaluators and a serializable report. A team can drop it into CI and get a red build when a prompt or model change moves latency, cost or safety past a stated limit, with a report that says which metric moved and by how much.
-
-The split between judged and checked behavior is the main design lesson. Subjective quality goes to an LLM grader, while checks that must be exact and reproducible (PII, refusal phrasing, injection signals) are rule-based and validated with checksums to keep false positives down. The PII experiment shows why this matters, since a lenient grader alone would have let the leak through.
-
-The repository follows the habits a production team would expect. The gate has meaningful exit codes and a committed baseline, CI needs no secrets, and the test matrix covers three Python versions.
-
-# Limitations and next steps
-
-The CI suite is scripted. It validates the harness and gate logic but not any model, and no results from a real model are reported here. Evaluating one requires pointing the clients at the Groq backend with an API key.
-
-The gate compares single runs with fixed tolerances. With a real provider, latency is noisy and LLM answers vary from run to run even at temperature 0, so a pass-rate tolerance of zero would make the gate flaky. Real use would need repeated runs, tolerances set from observed run-to-run variation, or intervals on the metrics.
-
-LLM-as-judge scores carry grader bias and variance, and agreement between the grader and human labels was not measured. The safety checks are heuristics. Regexes miss obfuscated PII and novel injection phrasing, and the validation set above is small and self-authored.
-
-Only one provider backend exists and execution is sequential. Cost covers only system-under-test calls, because grader tokens are recorded but not priced, and the shipped `pricing.yaml` holds placeholder prices rather than any vendor's rates. Correctness is a single holistic 1 to 5 score, since rubric scoring is not implemented.
-
-The repository roadmap lists rubric scoring, more providers (OpenAI, Anthropic, Ollama), asyncio concurrency for large suites and HTML reports. A human-labeled calibration set to measure judge agreement and repeated runs with confidence intervals for latency gating would address the two largest gaps above.
-
-# How to run it
-
-```bash
-git clone https://github.com/rkesseku/llm-eval-harness && cd llm-eval-harness
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-pytest -q                                           # 151 tests, offline
-
-llm-eval run --suite examples/ci/suite.yaml \
-  --baseline examples/ci/baseline.json \
-  --thresholds examples/ci/thresholds.yaml \
-  --pricing examples/ci/pricing.yaml --report eval-report.md
-echo $?    # 0 = pass, 1 = gate failed, 2 = usage/config error
-
-# Reproduce the numbers and figures in this brief
-python docs/brief/run_experiments.py
-Rscript docs/brief/make_figures.R
-```
-
-To evaluate a real model, set `GROQ_API_KEY` in `.env` and switch `system_client` and `grader_client` in the suite to `type: groq`.
+The full method, all statistics, the gate's own tests and the harness design are in the technical report (`docs/brief/technical_report.pdf`) and the repository.
 
 # References {.unnumbered}
 

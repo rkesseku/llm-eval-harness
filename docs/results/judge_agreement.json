@@ -1,0 +1,1291 @@
+{
+  "data": "SummEval (Fabbri et al., 2021), expert ratings averaged over 3 annotators",
+  "n_boot": 2000,
+  "tasks": {
+    "groundedness": {
+      "human_dimension": "consistency",
+      "n_summaries": 88,
+      "n_articles": 6,
+      "n_systems": 16,
+      "dropped_summaries_with_judge_errors": 8,
+      "judge_errors": {
+        "openai/gpt-oss-120b": 7,
+        "allam-2-7b": 1
+      },
+      "expert_mean_distribution": {
+        "1": 3,
+        "2": 6,
+        "3": 4,
+        "4": 5,
+        "5": 70
+      },
+      "judge_score_distribution": {
+        "allam-2-7b": {
+          "1": 1,
+          "2": 2,
+          "3": 3,
+          "4": 67,
+          "5": 15
+        },
+        "openai/gpt-oss-120b": {
+          "1": 2,
+          "2": 5,
+          "3": 6,
+          "4": 3,
+          "5": 72
+        },
+        "openai/gpt-oss-20b": {
+          "1": 4,
+          "3": 5,
+          "4": 6,
+          "5": 73
+        },
+        "qwen/qwen3.8-27b": {
+          "1": 2,
+          "2": 12,
+          "4": 3,
+          "5": 71
+        }
+      },
+      "tokens_per_call": {
+        "allam-2-7b": 987.1,
+        "openai/gpt-oss-120b": 898.8,
+        "openai/gpt-oss-20b": 982.9,
+        "qwen/qwen3.8-27b": 865.6
+      },
+      "human_ceiling": {
+        "spearman": {
+          "estimate": 0.7649,
+          "ci_low": 0.6524,
+          "ci_high": 0.8423
+        },
+        "kendall": {
+          "estimate": 0.7327,
+          "ci_low": 0.6302,
+          "ci_high": 0.8111
+        },
+        "weighted_kappa": {
+          "estimate": 0.9062,
+          "ci_low": 0.8427,
+          "ci_high": 0.9408
+        },
+        "length_partial_spearman": {
+          "estimate": 0.0545,
+          "ci_low": -0.0389,
+          "ci_high": 0.1466
+        },
+        "summary_level_spearman": {
+          "estimate": 0.8103,
+          "ci_low": 0.743,
+          "ci_high": 0.8719
+        },
+        "summary_level_kendall": {
+          "estimate": 0.7795,
+          "ci_low": 0.7132,
+          "ci_high": 0.8429
+        }
+      },
+      "candidates": {
+        "allam-2-7b": {
+          "spearman": {
+            "estimate": 0.4271,
+            "ci_low": 0.2784,
+            "ci_high": 0.6225
+          },
+          "spearman_minus_human": {
+            "estimate": -0.3379,
+            "ci_low": -0.4928,
+            "ci_high": -0.1549
+          },
+          "kendall": {
+            "estimate": 0.4017,
+            "ci_low": 0.2644,
+            "ci_high": 0.5898
+          },
+          "kendall_minus_human": {
+            "estimate": -0.331,
+            "ci_low": -0.4815,
+            "ci_high": -0.1596
+          },
+          "weighted_kappa": {
+            "estimate": 0.4169,
+            "ci_low": 0.1829,
+            "ci_high": 0.5786
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.4893,
+            "ci_low": -0.6732,
+            "ci_high": -0.3385
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.4347,
+            "ci_low": 0.3194,
+            "ci_high": 0.6204
+          },
+          "summary_level_spearman": {
+            "estimate": 0.6006,
+            "ci_low": 0.3918,
+            "ci_high": 0.8022
+          },
+          "summary_level_kendall": {
+            "estimate": 0.5815,
+            "ci_low": 0.3751,
+            "ci_high": 0.785
+          },
+          "length_partial_spearman": {
+            "estimate": -0.1121,
+            "ci_low": -0.2765,
+            "ci_high": 0.151
+          },
+          "system_level_kendall": {
+            "estimate": 0.4436,
+            "ci_low": 0.4087,
+            "ci_high": 0.6336
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.8523,
+            "ci_low": 0.641,
+            "ci_high": 1.008
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5186,
+            "ci_low": 0.3774,
+            "ci_high": 0.6436
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.5405,
+            "ci_low": 0.1909,
+            "ci_high": 0.8015
+          },
+          "isotonic_spearman": {
+            "estimate": 0.1406,
+            "ci_low": -0.0686,
+            "ci_high": 0.4023
+          },
+          "gate_recall": {
+            "estimate": 1.0,
+            "ci_low": 1.0,
+            "ci_high": 1.0
+          },
+          "gate_precision": {
+            "estimate": 0.1781,
+            "ci_low": 0.0959,
+            "ci_high": 0.2576
+          },
+          "gate_flag_rate": 0.8295
+        },
+        "openai/gpt-oss-120b": {
+          "spearman": {
+            "estimate": 0.7551,
+            "ci_low": 0.5731,
+            "ci_high": 0.8732
+          },
+          "spearman_minus_human": {
+            "estimate": -0.0098,
+            "ci_low": -0.1111,
+            "ci_high": 0.0682
+          },
+          "kendall": {
+            "estimate": 0.6972,
+            "ci_low": 0.5372,
+            "ci_high": 0.805
+          },
+          "kendall_minus_human": {
+            "estimate": -0.0355,
+            "ci_low": -0.1272,
+            "ci_high": 0.0426
+          },
+          "weighted_kappa": {
+            "estimate": 0.7081,
+            "ci_low": 0.3557,
+            "ci_high": 0.8836
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1981,
+            "ci_low": -0.5033,
+            "ci_high": -0.0566
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.7619,
+            "ci_low": 0.6211,
+            "ci_high": 0.8621
+          },
+          "summary_level_spearman": {
+            "estimate": 0.7566,
+            "ci_low": 0.6196,
+            "ci_high": 0.8945
+          },
+          "summary_level_kendall": {
+            "estimate": 0.7056,
+            "ci_low": 0.5669,
+            "ci_high": 0.8516
+          },
+          "length_partial_spearman": {
+            "estimate": -0.0532,
+            "ci_low": -0.2329,
+            "ci_high": 0.1729
+          },
+          "system_level_kendall": {
+            "estimate": 0.7872,
+            "ci_low": 0.6127,
+            "ci_high": 0.8646
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.3182,
+            "ci_low": 0.2074,
+            "ci_high": 0.447
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.3794,
+            "ci_low": 0.3029,
+            "ci_high": 0.4587
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.7173,
+            "ci_low": 0.4369,
+            "ci_high": 0.8634
+          },
+          "isotonic_spearman": {
+            "estimate": 0.4284,
+            "ci_low": 0.2526,
+            "ci_high": 0.6422
+          },
+          "gate_recall": {
+            "estimate": 0.8462,
+            "ci_low": 0.6,
+            "ci_high": 1.0
+          },
+          "gate_precision": {
+            "estimate": 0.6875,
+            "ci_low": 0.4545,
+            "ci_high": 0.85
+          },
+          "gate_flag_rate": 0.1818
+        },
+        "openai/gpt-oss-20b": {
+          "spearman": {
+            "estimate": 0.8119,
+            "ci_low": 0.6612,
+            "ci_high": 0.9016
+          },
+          "spearman_minus_human": {
+            "estimate": 0.0469,
+            "ci_low": -0.0642,
+            "ci_high": 0.1118
+          },
+          "kendall": {
+            "estimate": 0.7608,
+            "ci_low": 0.6157,
+            "ci_high": 0.8505
+          },
+          "kendall_minus_human": {
+            "estimate": 0.0281,
+            "ci_low": -0.074,
+            "ci_high": 0.0995
+          },
+          "weighted_kappa": {
+            "estimate": 0.7124,
+            "ci_low": 0.3076,
+            "ci_high": 0.8918
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1938,
+            "ci_low": -0.5424,
+            "ci_high": -0.0368
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.7981,
+            "ci_low": 0.67,
+            "ci_high": 0.8728
+          },
+          "summary_level_spearman": {
+            "estimate": 0.7821,
+            "ci_low": 0.6428,
+            "ci_high": 0.8831
+          },
+          "summary_level_kendall": {
+            "estimate": 0.729,
+            "ci_low": 0.5865,
+            "ci_high": 0.8311
+          },
+          "length_partial_spearman": {
+            "estimate": 0.0556,
+            "ci_low": -0.1508,
+            "ci_high": 0.2936
+          },
+          "system_level_kendall": {
+            "estimate": 0.8632,
+            "ci_low": 0.7135,
+            "ci_high": 0.8847
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.2955,
+            "ci_low": 0.1762,
+            "ci_high": 0.4486
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.3117,
+            "ci_low": 0.2282,
+            "ci_high": 0.4132
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.7481,
+            "ci_low": 0.5412,
+            "ci_high": 0.8622
+          },
+          "isotonic_spearman": {
+            "estimate": 0.4963,
+            "ci_low": 0.2914,
+            "ci_high": 0.6913
+          },
+          "gate_recall": {
+            "estimate": 0.9231,
+            "ci_low": 0.7273,
+            "ci_high": 1.0
+          },
+          "gate_precision": {
+            "estimate": 0.8,
+            "ci_low": 0.6364,
+            "ci_high": 0.9444
+          },
+          "gate_flag_rate": 0.1705
+        },
+        "qwen/qwen3.8-27b": {
+          "spearman": {
+            "estimate": 0.791,
+            "ci_low": 0.6792,
+            "ci_high": 0.8672
+          },
+          "spearman_minus_human": {
+            "estimate": 0.026,
+            "ci_low": -0.0475,
+            "ci_high": 0.1084
+          },
+          "kendall": {
+            "estimate": 0.743,
+            "ci_low": 0.6337,
+            "ci_high": 0.8275
+          },
+          "kendall_minus_human": {
+            "estimate": 0.0103,
+            "ci_low": -0.063,
+            "ci_high": 0.0911
+          },
+          "weighted_kappa": {
+            "estimate": 0.7476,
+            "ci_low": 0.5154,
+            "ci_high": 0.8784
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1586,
+            "ci_low": -0.3351,
+            "ci_high": -0.0527
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.7904,
+            "ci_low": 0.6958,
+            "ci_high": 0.8624
+          },
+          "summary_level_spearman": {
+            "estimate": 0.8077,
+            "ci_low": 0.7015,
+            "ci_high": 0.903
+          },
+          "summary_level_kendall": {
+            "estimate": 0.7637,
+            "ci_low": 0.6525,
+            "ci_high": 0.8738
+          },
+          "length_partial_spearman": {
+            "estimate": -0.1442,
+            "ci_low": -0.2913,
+            "ci_high": 0.0819
+          },
+          "system_level_kendall": {
+            "estimate": 0.9091,
+            "ci_low": 0.7167,
+            "ci_high": 0.9132
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.2992,
+            "ci_low": 0.1843,
+            "ci_high": 0.4078
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.3053,
+            "ci_low": 0.2269,
+            "ci_high": 0.383
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.7856,
+            "ci_low": 0.6404,
+            "ci_high": 0.8815
+          },
+          "isotonic_spearman": {
+            "estimate": 0.4763,
+            "ci_low": 0.3159,
+            "ci_high": 0.654
+          },
+          "gate_recall": {
+            "estimate": 0.9231,
+            "ci_low": 0.75,
+            "ci_high": 1.0
+          },
+          "gate_precision": {
+            "estimate": 0.7059,
+            "ci_low": 0.5,
+            "ci_high": 0.8825
+          },
+          "gate_flag_rate": 0.1932
+        },
+        "jury: 3 small judges": {
+          "spearman": {
+            "estimate": 0.6865,
+            "ci_low": 0.578,
+            "ci_high": 0.8334
+          },
+          "spearman_minus_human": {
+            "estimate": -0.0785,
+            "ci_low": -0.1205,
+            "ci_high": 0.0526
+          },
+          "kendall": {
+            "estimate": 0.6259,
+            "ci_low": 0.5287,
+            "ci_high": 0.7905
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1068,
+            "ci_low": -0.1535,
+            "ci_high": 0.0391
+          },
+          "weighted_kappa": {
+            "estimate": 0.8001,
+            "ci_low": 0.5677,
+            "ci_high": 0.9273
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1061,
+            "ci_low": -0.2913,
+            "ci_high": -0.0069
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.6906,
+            "ci_low": 0.5957,
+            "ci_high": 0.8271
+          },
+          "summary_level_spearman": {
+            "estimate": 0.807,
+            "ci_low": 0.7369,
+            "ci_high": 0.8946
+          },
+          "summary_level_kendall": {
+            "estimate": 0.752,
+            "ci_low": 0.6584,
+            "ci_high": 0.8683
+          },
+          "length_partial_spearman": {
+            "estimate": -0.0775,
+            "ci_low": -0.201,
+            "ci_high": 0.087
+          },
+          "system_level_kendall": {
+            "estimate": 0.7785,
+            "ci_low": 0.529,
+            "ci_high": 0.8673
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.4015,
+            "ci_low": 0.3262,
+            "ci_high": 0.5
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.275,
+            "ci_low": 0.1984,
+            "ci_high": 0.3632
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.7799,
+            "ci_low": 0.5494,
+            "ci_high": 0.9141
+          },
+          "isotonic_spearman": {
+            "estimate": 0.5538,
+            "ci_low": 0.4426,
+            "ci_high": 0.6839
+          },
+          "gate_recall": {
+            "estimate": 1.0,
+            "ci_low": 1.0,
+            "ci_high": 1.0
+          },
+          "gate_precision": {
+            "estimate": 0.1781,
+            "ci_low": 0.0959,
+            "ci_high": 0.2576
+          },
+          "gate_flag_rate": 0.8295
+        },
+        "jury: all 4 judges": {
+          "spearman": {
+            "estimate": 0.6764,
+            "ci_low": 0.5671,
+            "ci_high": 0.8164
+          },
+          "spearman_minus_human": {
+            "estimate": -0.0885,
+            "ci_low": -0.1363,
+            "ci_high": 0.0345
+          },
+          "kendall": {
+            "estimate": 0.61,
+            "ci_low": 0.5143,
+            "ci_high": 0.7574
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1228,
+            "ci_low": -0.1753,
+            "ci_high": 0.0047
+          },
+          "weighted_kappa": {
+            "estimate": 0.7461,
+            "ci_low": 0.3673,
+            "ci_high": 0.9273
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1601,
+            "ci_low": -0.4868,
+            "ci_high": -0.0069
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.6809,
+            "ci_low": 0.5823,
+            "ci_high": 0.8156
+          },
+          "summary_level_spearman": {
+            "estimate": 0.7866,
+            "ci_low": 0.7,
+            "ci_high": 0.8887
+          },
+          "summary_level_kendall": {
+            "estimate": 0.7198,
+            "ci_low": 0.6183,
+            "ci_high": 0.8469
+          },
+          "length_partial_spearman": {
+            "estimate": -0.0666,
+            "ci_low": -0.1836,
+            "ci_high": 0.0802
+          },
+          "system_level_kendall": {
+            "estimate": 0.7811,
+            "ci_low": 0.5175,
+            "ci_high": 0.8618
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.3769,
+            "ci_low": 0.2989,
+            "ci_high": 0.4792
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.2959,
+            "ci_low": 0.2155,
+            "ci_high": 0.3734
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.7601,
+            "ci_low": 0.5494,
+            "ci_high": 0.8889
+          },
+          "isotonic_spearman": {
+            "estimate": 0.5561,
+            "ci_low": 0.4362,
+            "ci_high": 0.6941
+          },
+          "gate_recall": {
+            "estimate": 1.0,
+            "ci_low": 1.0,
+            "ci_high": 1.0
+          },
+          "gate_precision": {
+            "estimate": 0.1781,
+            "ci_low": 0.0959,
+            "ci_high": 0.2576
+          },
+          "gate_flag_rate": 0.8295
+        },
+        "crowd workers (mean of 5)": {
+          "spearman": {
+            "estimate": 0.0671,
+            "ci_low": -0.1105,
+            "ci_high": 0.2647
+          },
+          "spearman_minus_human": {
+            "estimate": -0.6979,
+            "ci_low": -0.9251,
+            "ci_high": -0.4556
+          },
+          "kendall": {
+            "estimate": 0.0556,
+            "ci_low": -0.0883,
+            "ci_high": 0.2231
+          },
+          "kendall_minus_human": {
+            "estimate": -0.6771,
+            "ci_low": -0.8673,
+            "ci_high": -0.4662
+          },
+          "weighted_kappa": {
+            "estimate": 0.0276,
+            "ci_low": -0.0846,
+            "ci_high": 0.1823
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.8786,
+            "ci_low": -0.9745,
+            "ci_high": -0.7388
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.0976,
+            "ci_low": -0.0505,
+            "ci_high": 0.2822
+          },
+          "summary_level_spearman": {
+            "estimate": 0.2005,
+            "ci_low": 0.0242,
+            "ci_high": 0.3599
+          },
+          "summary_level_kendall": {
+            "estimate": 0.1773,
+            "ci_low": 0.0388,
+            "ci_high": 0.3109
+          },
+          "length_partial_spearman": {
+            "estimate": -0.1929,
+            "ci_low": -0.3386,
+            "ci_high": -0.1079
+          },
+          "system_level_kendall": {
+            "estimate": -0.0188,
+            "ci_low": -0.1728,
+            "ci_high": 0.283
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 1.2917,
+            "ci_low": 1.1067,
+            "ci_high": 1.478
+          }
+        }
+      },
+      "human_flag_rate": 0.1477
+    },
+    "correctness": {
+      "human_dimension": "relevance",
+      "n_summaries": 96,
+      "n_articles": 6,
+      "n_systems": 16,
+      "dropped_summaries_with_judge_errors": 0,
+      "judge_errors": {},
+      "expert_mean_distribution": {
+        "2": 5,
+        "3": 23,
+        "4": 51,
+        "5": 17
+      },
+      "judge_score_distribution": {
+        "allam-2-7b": {
+          "1": 1,
+          "2": 8,
+          "3": 8,
+          "4": 73,
+          "5": 6
+        },
+        "openai/gpt-oss-120b": {
+          "1": 11,
+          "2": 25,
+          "3": 22,
+          "4": 26,
+          "5": 12
+        },
+        "openai/gpt-oss-20b": {
+          "1": 6,
+          "2": 11,
+          "3": 45,
+          "4": 16,
+          "5": 18
+        },
+        "qwen/qwen3.8-27b": {
+          "1": 1,
+          "2": 17,
+          "3": 21,
+          "4": 34,
+          "5": 23
+        }
+      },
+      "tokens_per_call": {
+        "allam-2-7b": 453.4,
+        "openai/gpt-oss-120b": 492.8,
+        "openai/gpt-oss-20b": 469.5,
+        "qwen/qwen3.8-27b": 411.9
+      },
+      "human_ceiling": {
+        "spearman": {
+          "estimate": 0.5033,
+          "ci_low": 0.4049,
+          "ci_high": 0.6122
+        },
+        "kendall": {
+          "estimate": 0.4333,
+          "ci_low": 0.3537,
+          "ci_high": 0.5219
+        },
+        "weighted_kappa": {
+          "estimate": 0.4559,
+          "ci_low": 0.3194,
+          "ci_high": 0.567
+        },
+        "length_partial_spearman": {
+          "estimate": 0.0166,
+          "ci_low": -0.0322,
+          "ci_high": 0.0535
+        },
+        "summary_level_spearman": {
+          "estimate": 0.5293,
+          "ci_low": 0.4632,
+          "ci_high": 0.6127
+        },
+        "summary_level_kendall": {
+          "estimate": 0.4594,
+          "ci_low": 0.4074,
+          "ci_high": 0.5229
+        }
+      },
+      "candidates": {
+        "allam-2-7b": {
+          "spearman": {
+            "estimate": 0.348,
+            "ci_low": 0.1606,
+            "ci_high": 0.5383
+          },
+          "spearman_minus_human": {
+            "estimate": -0.1553,
+            "ci_low": -0.3009,
+            "ci_high": -0.0162
+          },
+          "kendall": {
+            "estimate": 0.3052,
+            "ci_low": 0.1412,
+            "ci_high": 0.4748
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1281,
+            "ci_low": -0.2635,
+            "ci_high": -0.0036
+          },
+          "weighted_kappa": {
+            "estimate": 0.3265,
+            "ci_low": 0.183,
+            "ci_high": 0.5023
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1294,
+            "ci_low": -0.2081,
+            "ci_high": -0.0045
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.3683,
+            "ci_low": 0.1821,
+            "ci_high": 0.5591
+          },
+          "summary_level_spearman": {
+            "estimate": 0.3751,
+            "ci_low": 0.2346,
+            "ci_high": 0.5239
+          },
+          "summary_level_kendall": {
+            "estimate": 0.3278,
+            "ci_low": 0.1984,
+            "ci_high": 0.4631
+          },
+          "length_partial_spearman": {
+            "estimate": 0.0263,
+            "ci_low": -0.1901,
+            "ci_high": 0.2623
+          },
+          "system_level_kendall": {
+            "estimate": 0.5831,
+            "ci_low": 0.1844,
+            "ci_high": 0.6248
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.5868,
+            "ci_low": 0.4861,
+            "ci_high": 0.6875
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5672,
+            "ci_low": 0.4707,
+            "ci_high": 0.6584
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.1382,
+            "ci_low": 0.0108,
+            "ci_high": 0.2946
+          },
+          "isotonic_spearman": {
+            "estimate": 0.1265,
+            "ci_low": -0.0455,
+            "ci_high": 0.3705
+          }
+        },
+        "openai/gpt-oss-120b": {
+          "spearman": {
+            "estimate": 0.3369,
+            "ci_low": 0.2,
+            "ci_high": 0.4728
+          },
+          "spearman_minus_human": {
+            "estimate": -0.1664,
+            "ci_low": -0.3386,
+            "ci_high": -0.032
+          },
+          "kendall": {
+            "estimate": 0.2692,
+            "ci_low": 0.1628,
+            "ci_high": 0.3859
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1641,
+            "ci_low": -0.3048,
+            "ci_high": -0.0522
+          },
+          "weighted_kappa": {
+            "estimate": 0.1735,
+            "ci_low": 0.073,
+            "ci_high": 0.3144
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.2823,
+            "ci_low": -0.358,
+            "ci_high": -0.1569
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.3569,
+            "ci_low": 0.2087,
+            "ci_high": 0.5107
+          },
+          "summary_level_spearman": {
+            "estimate": 0.3732,
+            "ci_low": 0.2128,
+            "ci_high": 0.5375
+          },
+          "summary_level_kendall": {
+            "estimate": 0.3061,
+            "ci_low": 0.1772,
+            "ci_high": 0.4421
+          },
+          "length_partial_spearman": {
+            "estimate": 0.165,
+            "ci_low": -0.0615,
+            "ci_high": 0.5215
+          },
+          "system_level_kendall": {
+            "estimate": 0.3449,
+            "ci_low": 0.026,
+            "ci_high": 0.465
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 1.1562,
+            "ci_low": 0.8957,
+            "ci_high": 1.5104
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5555,
+            "ci_low": 0.4733,
+            "ci_high": 0.6612
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": -0.0046,
+            "ci_low": -0.0659,
+            "ci_high": 0.0874
+          },
+          "isotonic_spearman": {
+            "estimate": 0.1978,
+            "ci_low": 0.0786,
+            "ci_high": 0.3728
+          }
+        },
+        "openai/gpt-oss-20b": {
+          "spearman": {
+            "estimate": 0.3536,
+            "ci_low": 0.2591,
+            "ci_high": 0.4406
+          },
+          "spearman_minus_human": {
+            "estimate": -0.1496,
+            "ci_low": -0.2974,
+            "ci_high": -0.0094
+          },
+          "kendall": {
+            "estimate": 0.2883,
+            "ci_low": 0.211,
+            "ci_high": 0.3667
+          },
+          "kendall_minus_human": {
+            "estimate": -0.145,
+            "ci_low": -0.2667,
+            "ci_high": -0.0239
+          },
+          "weighted_kappa": {
+            "estimate": 0.24,
+            "ci_low": 0.1348,
+            "ci_high": 0.3615
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.2158,
+            "ci_low": -0.2948,
+            "ci_high": -0.0838
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.3766,
+            "ci_low": 0.2695,
+            "ci_high": 0.4704
+          },
+          "summary_level_spearman": {
+            "estimate": 0.3934,
+            "ci_low": 0.2405,
+            "ci_high": 0.4869
+          },
+          "summary_level_kendall": {
+            "estimate": 0.3282,
+            "ci_low": 0.1958,
+            "ci_high": 0.4159
+          },
+          "length_partial_spearman": {
+            "estimate": 0.199,
+            "ci_low": -0.0249,
+            "ci_high": 0.533
+          },
+          "system_level_kendall": {
+            "estimate": 0.319,
+            "ci_low": 0.0172,
+            "ci_high": 0.5047
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.9826,
+            "ci_low": 0.809,
+            "ci_high": 1.2014
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5679,
+            "ci_low": 0.4951,
+            "ci_high": 0.6756
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.2279,
+            "ci_low": 0.1558,
+            "ci_high": 0.2798
+          },
+          "isotonic_spearman": {
+            "estimate": 0.2068,
+            "ci_low": 0.0949,
+            "ci_high": 0.3642
+          }
+        },
+        "qwen/qwen3.8-27b": {
+          "spearman": {
+            "estimate": 0.3813,
+            "ci_low": 0.1786,
+            "ci_high": 0.5149
+          },
+          "spearman_minus_human": {
+            "estimate": -0.1219,
+            "ci_low": -0.3427,
+            "ci_high": 0.085
+          },
+          "kendall": {
+            "estimate": 0.316,
+            "ci_low": 0.1476,
+            "ci_high": 0.4335
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1173,
+            "ci_low": -0.3001,
+            "ci_high": 0.0615
+          },
+          "weighted_kappa": {
+            "estimate": 0.3092,
+            "ci_low": 0.1723,
+            "ci_high": 0.4434
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1467,
+            "ci_low": -0.2647,
+            "ci_high": -0.0191
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.405,
+            "ci_low": 0.179,
+            "ci_high": 0.5632
+          },
+          "summary_level_spearman": {
+            "estimate": 0.4264,
+            "ci_low": 0.2029,
+            "ci_high": 0.579
+          },
+          "summary_level_kendall": {
+            "estimate": 0.3606,
+            "ci_low": 0.1771,
+            "ci_high": 0.4787
+          },
+          "length_partial_spearman": {
+            "estimate": 0.2374,
+            "ci_low": 0.04,
+            "ci_high": 0.4359
+          },
+          "system_level_kendall": {
+            "estimate": 0.5204,
+            "ci_low": 0.0526,
+            "ci_high": 0.6667
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.7812,
+            "ci_low": 0.6701,
+            "ci_high": 0.9167
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5304,
+            "ci_low": 0.41,
+            "ci_high": 0.6607
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.0783,
+            "ci_low": -0.0247,
+            "ci_high": 0.1888
+          },
+          "isotonic_spearman": {
+            "estimate": 0.2179,
+            "ci_low": 0.055,
+            "ci_high": 0.4221
+          }
+        },
+        "jury: 3 small judges": {
+          "spearman": {
+            "estimate": 0.413,
+            "ci_low": 0.2434,
+            "ci_high": 0.5076
+          },
+          "spearman_minus_human": {
+            "estimate": -0.0902,
+            "ci_low": -0.2764,
+            "ci_high": 0.0718
+          },
+          "kendall": {
+            "estimate": 0.3284,
+            "ci_low": 0.1855,
+            "ci_high": 0.4071
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1049,
+            "ci_low": -0.2632,
+            "ci_high": 0.0313
+          },
+          "weighted_kappa": {
+            "estimate": 0.3511,
+            "ci_low": 0.2297,
+            "ci_high": 0.476
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.1047,
+            "ci_low": -0.2082,
+            "ci_high": 0.0392
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.4401,
+            "ci_low": 0.2603,
+            "ci_high": 0.5395
+          },
+          "summary_level_spearman": {
+            "estimate": 0.4285,
+            "ci_low": 0.2471,
+            "ci_high": 0.5509
+          },
+          "summary_level_kendall": {
+            "estimate": 0.3445,
+            "ci_low": 0.1896,
+            "ci_high": 0.4396
+          },
+          "length_partial_spearman": {
+            "estimate": 0.2034,
+            "ci_low": -0.0175,
+            "ci_high": 0.4828
+          },
+          "system_level_kendall": {
+            "estimate": 0.4576,
+            "ci_low": 0.0594,
+            "ci_high": 0.6261
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.6493,
+            "ci_low": 0.559,
+            "ci_high": 0.7604
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5236,
+            "ci_low": 0.4252,
+            "ci_high": 0.6414
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.1281,
+            "ci_low": 0.0579,
+            "ci_high": 0.2071
+          },
+          "isotonic_spearman": {
+            "estimate": 0.3099,
+            "ci_low": 0.1417,
+            "ci_high": 0.4608
+          }
+        },
+        "jury: all 4 judges": {
+          "spearman": {
+            "estimate": 0.3956,
+            "ci_low": 0.2358,
+            "ci_high": 0.4987
+          },
+          "spearman_minus_human": {
+            "estimate": -0.1076,
+            "ci_low": -0.2814,
+            "ci_high": 0.0266
+          },
+          "kendall": {
+            "estimate": 0.3073,
+            "ci_low": 0.18,
+            "ci_high": 0.3949
+          },
+          "kendall_minus_human": {
+            "estimate": -0.1261,
+            "ci_low": -0.2699,
+            "ci_high": -0.0222
+          },
+          "weighted_kappa": {
+            "estimate": 0.3148,
+            "ci_low": 0.1791,
+            "ci_high": 0.4561
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.141,
+            "ci_low": -0.2363,
+            "ci_high": 0.0065
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.4199,
+            "ci_low": 0.2491,
+            "ci_high": 0.5303
+          },
+          "summary_level_spearman": {
+            "estimate": 0.3735,
+            "ci_low": 0.2039,
+            "ci_high": 0.5072
+          },
+          "summary_level_kendall": {
+            "estimate": 0.2869,
+            "ci_low": 0.1402,
+            "ci_high": 0.3908
+          },
+          "length_partial_spearman": {
+            "estimate": 0.2005,
+            "ci_low": -0.0208,
+            "ci_high": 0.5065
+          },
+          "system_level_kendall": {
+            "estimate": 0.4407,
+            "ci_low": 0.0429,
+            "ci_high": 0.5763
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.7604,
+            "ci_low": 0.645,
+            "ci_high": 0.8811
+          },
+          "isotonic_mae_vs_expert_mean": {
+            "estimate": 0.5343,
+            "ci_low": 0.4575,
+            "ci_high": 0.6307
+          },
+          "isotonic_weighted_kappa": {
+            "estimate": 0.1585,
+            "ci_low": 0.058,
+            "ci_high": 0.2361
+          },
+          "isotonic_spearman": {
+            "estimate": 0.2753,
+            "ci_low": 0.1179,
+            "ci_high": 0.4461
+          }
+        },
+        "crowd workers (mean of 5)": {
+          "spearman": {
+            "estimate": 0.0334,
+            "ci_low": -0.0923,
+            "ci_high": 0.1529
+          },
+          "spearman_minus_human": {
+            "estimate": -0.4699,
+            "ci_low": -0.6728,
+            "ci_high": -0.288
+          },
+          "kendall": {
+            "estimate": 0.0259,
+            "ci_low": -0.0741,
+            "ci_high": 0.1222
+          },
+          "kendall_minus_human": {
+            "estimate": -0.4074,
+            "ci_low": -0.5739,
+            "ci_high": -0.2596
+          },
+          "weighted_kappa": {
+            "estimate": 0.0041,
+            "ci_low": -0.1305,
+            "ci_high": 0.1605
+          },
+          "weighted_kappa_minus_human": {
+            "estimate": -0.4518,
+            "ci_low": -0.6735,
+            "ci_high": -0.2218
+          },
+          "spearman_vs_3_expert_mean": {
+            "estimate": 0.0363,
+            "ci_low": -0.1056,
+            "ci_high": 0.1775
+          },
+          "summary_level_spearman": {
+            "estimate": 0.0248,
+            "ci_low": -0.1158,
+            "ci_high": 0.148
+          },
+          "summary_level_kendall": {
+            "estimate": 0.0226,
+            "ci_low": -0.0905,
+            "ci_high": 0.1225
+          },
+          "length_partial_spearman": {
+            "estimate": -0.0944,
+            "ci_low": -0.3134,
+            "ci_high": 0.1555
+          },
+          "system_level_kendall": {
+            "estimate": 0.2128,
+            "ci_low": -0.1017,
+            "ci_high": 0.3051
+          },
+          "mae_vs_expert_mean": {
+            "estimate": 0.6944,
+            "ci_low": 0.5778,
+            "ci_high": 0.8611
+          }
+        }
+      }
+    }
+  }
+}

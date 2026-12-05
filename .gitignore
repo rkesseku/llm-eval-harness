@@ -64,3 +64,5 @@ desktop.ini
 *.log
 logs/
 output/
+# Raw data (download with scripts/download_summeval.sh)
+data/raw/

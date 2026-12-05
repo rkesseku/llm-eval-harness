@@ -10,6 +10,8 @@ into a uniform `EvalResult`.
 
 from __future__ import annotations
 
+import json
+import re
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -27,6 +29,37 @@ class JudgeOutput:
     reasoning: str
     tokens_used: int
     details: dict[str, Any] = field(default_factory=dict)
+
+
+_JSON_OBJECT = re.compile(r"\{.*\}", flags=re.DOTALL)
+
+
+def parse_judge_json(text: str) -> tuple[int, str]:
+    """Extract a 1-5 ``score`` and a ``reasoning`` string from a judge reply.
+
+    The judge is asked for bare JSON. Stray markdown fences, and prose before or
+    after the JSON object (common with reasoning models), are tolerated.
+    """
+    cleaned = text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.MULTILINE)
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError:
+        match = _JSON_OBJECT.search(cleaned)
+        if match is None:
+            raise ValueError(f"Grader returned non-JSON output: {text!r}") from None
+        try:
+            data = json.loads(match.group(0))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Grader returned non-JSON output: {text!r}") from exc
+    if not isinstance(data, dict) or "score" not in data:
+        raise ValueError(f"Grader returned JSON without a score: {text!r}")
+
+    score = int(data["score"])
+    if score < 1 or score > 5:
+        raise ValueError(f"Grader returned out-of-range score: {score}")
+    reasoning = str(data.get("reasoning", "")).strip()
+    return score, reasoning
 
 
 class Evaluator(ABC):

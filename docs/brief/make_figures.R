@@ -1,6 +1,6 @@
 # Draws the brief's figures from results.json and safety_results.json.
 # Run from the repo root after `python docs/brief/run_experiments.py`:  Rscript docs/brief/make_figures.R
-# Charts are saved at the size they print (figure width in brief.qmd x 6.3 in text column) so text is ~9 pt.
+# Charts are saved at the size they print (figure width in the .qmd files x 6.3 in text column) so text is ~9 pt.
 
 suppressPackageStartupMessages({
   library(ggplot2)
@@ -131,3 +131,111 @@ pushViewport(viewport(layout = grid.layout(1, 2, widths = unit(c(0.37, 0.63), "n
 print(p1, vp = viewport(layout.pos.row = 1, layout.pos.col = 1))
 print(p2, vp = viewport(layout.pos.row = 1, layout.pos.col = 2))
 invisible(dev.off())
+
+# ---- judge-human agreement on SummEval -------------------------------------
+# Reads docs/results/agreement_summary.csv and score_crosstab.csv, written by
+# scripts/analyze_summeval.py from the cached judge runs.
+res <- file.path(dirname(here), "results")
+ag <- read.csv(file.path(res, "agreement_summary.csv"), stringsAsFactors = FALSE)
+task_lab <- c(groundedness = "Consistency (groundedness judge)",
+              correctness = "Relevance (correctness judge)")
+metric_lab <- c(spearman = "Spearman rho with experts",
+                weighted_kappa = "Weighted kappa with experts",
+                length_partial_spearman = "Length effect (partial rho)")
+short <- c("openai/gpt-oss-120b" = "gpt-oss-120b", "openai/gpt-oss-20b" = "gpt-oss-20b",
+           "qwen/qwen3.8-27b" = "qwen3.8-27b", "allam-2-7b" = "allam-2-7b",
+           "jury: 3 small judges" = "Jury of 3 small", "jury: all 4 judges" = "Jury of all 4",
+           "crowd workers (mean of 5)" = "Crowd workers (5)")
+kind <- c("gpt-oss-120b" = "single judge", "gpt-oss-20b" = "single judge",
+          "qwen3.8-27b" = "single judge", "allam-2-7b" = "single judge",
+          "Jury of 3 small" = "jury", "Jury of all 4" = "jury",
+          "Crowd workers (5)" = "crowd")
+pts <- ag[ag$candidate %in% names(short) & ag$metric %in% names(metric_lab), ]
+pts$who <- factor(short[pts$candidate], levels = rev(unname(short)))
+pts$kind <- factor(kind[as.character(pts$who)], levels = c("single judge", "jury", "crowd"))
+ceil <- ag[ag$candidate == "expert vs other experts" & ag$metric %in% names(metric_lab), ]
+lab_df <- function(d) {
+  # one panel per task x metric; the task name appears only on the top row of panels
+  d$panel <- factor(paste(d$task, d$metric),
+                    levels = as.vector(outer(names(task_lab), names(metric_lab), paste)))
+  d
+}
+panel_lab <- setNames(
+  as.vector(outer(names(task_lab), names(metric_lab), function(t, m)
+    ifelse(m == "spearman", paste0(task_lab[t], "
+", metric_lab[m]), metric_lab[m]))),
+  as.vector(outer(names(task_lab), names(metric_lab), paste)))
+pts <- lab_df(pts); ceil <- lab_df(ceil)
+p <- ggplot(pts, aes(estimate, who)) +
+  geom_rect(data = ceil, aes(xmin = ci_low, xmax = ci_high, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "#e9e2d0") +
+  geom_vline(data = ceil, aes(xintercept = estimate), colour = BRIEF_PAL[["ochre"]],
+             linewidth = 0.6) +
+  geom_vline(xintercept = 0, colour = "#9a9a9a", linewidth = 0.3) +
+  geom_errorbar(aes(xmin = ci_low, xmax = ci_high, colour = kind), width = 0, linewidth = 0.55,
+                orientation = "y") +
+  geom_point(aes(colour = kind), size = 1.9) +
+  scale_colour_manual(values = c("single judge" = BRIEF_PAL[["navy"]], jury = BRIEF_PAL[["teal"]],
+                                 crowd = BRIEF_PAL[["slate"]])) +
+  facet_wrap(~ panel, ncol = 2, scales = "free_x", labeller = as_labeller(panel_lab)) +
+  labs(x = NULL, y = NULL) +
+  theme_brief(base_size = 9, grid = "x") +
+  theme(strip.text = element_text(size = rel(0.9)))
+save_brief(p, file.path(fig, "agreement.png"), width = 6.4, height = 5.0)
+
+ct <- read.csv(file.path(res, "score_crosstab.csv"))
+ct <- ct[ct$task == "groundedness", ]
+ct$judge <- factor(short[ct$judge], levels = c("gpt-oss-120b", "gpt-oss-20b", "qwen3.8-27b",
+                                               "allam-2-7b"))
+tot <- aggregate(n ~ judge + expert_bin, ct, sum)
+ct <- merge(ct, setNames(tot, c("judge", "expert_bin", "row_n")))
+ct$share <- ct$n / ct$row_n
+p <- ggplot(ct, aes(factor(judge_score, levels = 1:5), factor(expert_bin, levels = 1:5))) +
+  geom_tile(aes(fill = share), colour = "white", linewidth = 0.6) +
+  geom_text(aes(label = n, colour = share > 0.55), size = 2.6, family = BRIEF_FONT) +
+  scale_fill_gradient(low = "#eef1f5", high = BRIEF_PAL[["navy"]], limits = c(0, 1),
+                      guide = "none") +
+  scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = BRIEF_INK), guide = "none") +
+  scale_x_discrete(drop = FALSE) + scale_y_discrete(drop = FALSE) +
+  facet_wrap(~ judge, nrow = 1) +
+  coord_equal() +
+  labs(x = "Judge score", y = "Expert consistency\n(mean of 3, rounded)") +
+  theme_brief(base_size = 9, grid = "none") +
+  theme(axis.line.x = element_blank())
+save_brief(p, file.path(fig, "scores.png"), width = 6.4, height = 2.1)
+
+# ---- headline: the published bar ------------------------------------------
+# Summary-level Spearman (within-article correlation with the 3-expert mean, averaged
+# over articles), the statistic G-Eval reports. G-Eval-4 values are from Table 1 of
+# Liu et al. (2023, EMNLP): consistency 0.507, relevance 0.547.
+geval <- data.frame(task = c("groundedness", "correctness"), estimate = c(0.507, 0.547))
+bar_lab <- c(groundedness = "Consistency: is every claim in the article?",
+             correctness = "Relevance: does it keep the key points?")
+keep <- c("gpt-oss-120b", "gpt-oss-20b", "qwen3.8-27b", "allam-2-7b", "Jury of 3 small")
+sl <- ag[ag$metric == "summary_level_spearman" & ag$candidate %in% names(short), ]
+sl$who <- factor(short[sl$candidate], levels = rev(keep))
+sl <- sl[!is.na(sl$who), ]
+sl$kind <- factor(kind[as.character(sl$who)], levels = c("single judge", "jury"))
+slc <- ag[ag$metric == "summary_level_spearman" & ag$candidate == "expert vs other experts", ]
+for (d in c("sl", "slc")) {
+  x <- get(d); x$task <- factor(x$task, levels = names(bar_lab)); assign(d, x)
+}
+geval$task <- factor(geval$task, levels = names(bar_lab))
+p <- ggplot(sl, aes(estimate, who)) +
+  geom_rect(data = slc, aes(xmin = ci_low, xmax = ci_high, ymin = -Inf, ymax = Inf),
+            inherit.aes = FALSE, fill = "#e9e2d0") +
+  geom_vline(data = slc, aes(xintercept = estimate), colour = BRIEF_PAL[["ochre"]],
+             linewidth = 0.6) +
+  geom_vline(data = geval, aes(xintercept = estimate), colour = BRIEF_INK, linewidth = 0.45,
+             linetype = "22") +
+  geom_errorbar(aes(xmin = ci_low, xmax = ci_high, colour = kind), width = 0, linewidth = 0.55,
+                orientation = "y") +
+  geom_point(aes(colour = kind), size = 1.9) +
+  scale_colour_manual(values = c("single judge" = BRIEF_PAL[["navy"]], jury = BRIEF_PAL[["teal"]])) +
+  scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
+  coord_cartesian(clip = "off") +
+  facet_wrap(~ task, nrow = 1, labeller = as_labeller(bar_lab)) +
+  labs(x = "Agreement with experts (Spearman rho within each article)", y = NULL) +
+  theme_brief(base_size = 9, grid = "x") +
+  theme(legend.position = "none")
+save_brief(p, file.path(fig, "bar.png"), width = 6.4, height = 2.3)

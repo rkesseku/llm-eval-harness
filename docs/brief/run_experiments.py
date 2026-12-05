@@ -1,4 +1,4 @@
-"""Reproduces every number in brief.qmd and writes results.json and safety_results.json.
+"""Reproduces the gate and safety numbers in technical_report.qmd and writes results.json and safety_results.json.
 
 Run from the repo root:  python docs/brief/run_experiments.py
 Then draw the figures:    Rscript docs/brief/make_figures.R

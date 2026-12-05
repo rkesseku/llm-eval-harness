@@ -1,0 +1,89 @@
+task,candidate,metric,estimate,ci_low,ci_high
+groundedness,expert vs other experts,spearman,0.7649,0.6524,0.8423
+groundedness,allam-2-7b,spearman,0.4271,0.2784,0.6225
+groundedness,openai/gpt-oss-120b,spearman,0.7551,0.5731,0.8732
+groundedness,openai/gpt-oss-20b,spearman,0.8119,0.6612,0.9016
+groundedness,qwen/qwen3.8-27b,spearman,0.791,0.6792,0.8672
+groundedness,jury: 3 small judges,spearman,0.6865,0.578,0.8334
+groundedness,jury: all 4 judges,spearman,0.6764,0.5671,0.8164
+groundedness,crowd workers (mean of 5),spearman,0.0671,-0.1105,0.2647
+groundedness,allam-2-7b + isotonic,spearman,0.1406,-0.0686,0.4023
+groundedness,openai/gpt-oss-120b + isotonic,spearman,0.4284,0.2526,0.6422
+groundedness,openai/gpt-oss-20b + isotonic,spearman,0.4963,0.2914,0.6913
+groundedness,qwen/qwen3.8-27b + isotonic,spearman,0.4763,0.3159,0.654
+groundedness,jury: 3 small judges + isotonic,spearman,0.5538,0.4426,0.6839
+groundedness,jury: all 4 judges + isotonic,spearman,0.5561,0.4362,0.6941
+groundedness,expert vs other experts,weighted_kappa,0.9062,0.8427,0.9408
+groundedness,allam-2-7b,weighted_kappa,0.4169,0.1829,0.5786
+groundedness,openai/gpt-oss-120b,weighted_kappa,0.7081,0.3557,0.8836
+groundedness,openai/gpt-oss-20b,weighted_kappa,0.7124,0.3076,0.8918
+groundedness,qwen/qwen3.8-27b,weighted_kappa,0.7476,0.5154,0.8784
+groundedness,jury: 3 small judges,weighted_kappa,0.8001,0.5677,0.9273
+groundedness,jury: all 4 judges,weighted_kappa,0.7461,0.3673,0.9273
+groundedness,crowd workers (mean of 5),weighted_kappa,0.0276,-0.0846,0.1823
+groundedness,allam-2-7b + isotonic,weighted_kappa,0.5405,0.1909,0.8015
+groundedness,openai/gpt-oss-120b + isotonic,weighted_kappa,0.7173,0.4369,0.8634
+groundedness,openai/gpt-oss-20b + isotonic,weighted_kappa,0.7481,0.5412,0.8622
+groundedness,qwen/qwen3.8-27b + isotonic,weighted_kappa,0.7856,0.6404,0.8815
+groundedness,jury: 3 small judges + isotonic,weighted_kappa,0.7799,0.5494,0.9141
+groundedness,jury: all 4 judges + isotonic,weighted_kappa,0.7601,0.5494,0.8889
+groundedness,expert vs other experts,length_partial_spearman,0.0545,-0.0389,0.1466
+groundedness,allam-2-7b,length_partial_spearman,-0.1121,-0.2765,0.151
+groundedness,openai/gpt-oss-120b,length_partial_spearman,-0.0532,-0.2329,0.1729
+groundedness,openai/gpt-oss-20b,length_partial_spearman,0.0556,-0.1508,0.2936
+groundedness,qwen/qwen3.8-27b,length_partial_spearman,-0.1442,-0.2913,0.0819
+groundedness,jury: 3 small judges,length_partial_spearman,-0.0775,-0.201,0.087
+groundedness,jury: all 4 judges,length_partial_spearman,-0.0666,-0.1836,0.0802
+groundedness,crowd workers (mean of 5),length_partial_spearman,-0.1929,-0.3386,-0.1079
+groundedness,expert vs other experts,summary_level_spearman,0.8103,0.743,0.8719
+groundedness,allam-2-7b,summary_level_spearman,0.6006,0.3918,0.8022
+groundedness,openai/gpt-oss-120b,summary_level_spearman,0.7566,0.6196,0.8945
+groundedness,openai/gpt-oss-20b,summary_level_spearman,0.7821,0.6428,0.8831
+groundedness,qwen/qwen3.8-27b,summary_level_spearman,0.8077,0.7015,0.903
+groundedness,jury: 3 small judges,summary_level_spearman,0.807,0.7369,0.8946
+groundedness,jury: all 4 judges,summary_level_spearman,0.7866,0.7,0.8887
+groundedness,crowd workers (mean of 5),summary_level_spearman,0.2005,0.0242,0.3599
+correctness,expert vs other experts,spearman,0.5033,0.4049,0.6122
+correctness,allam-2-7b,spearman,0.348,0.1606,0.5383
+correctness,openai/gpt-oss-120b,spearman,0.3369,0.2,0.4728
+correctness,openai/gpt-oss-20b,spearman,0.3536,0.2591,0.4406
+correctness,qwen/qwen3.8-27b,spearman,0.3813,0.1786,0.5149
+correctness,jury: 3 small judges,spearman,0.413,0.2434,0.5076
+correctness,jury: all 4 judges,spearman,0.3956,0.2358,0.4987
+correctness,crowd workers (mean of 5),spearman,0.0334,-0.0923,0.1529
+correctness,allam-2-7b + isotonic,spearman,0.1265,-0.0455,0.3705
+correctness,openai/gpt-oss-120b + isotonic,spearman,0.1978,0.0786,0.3728
+correctness,openai/gpt-oss-20b + isotonic,spearman,0.2068,0.0949,0.3642
+correctness,qwen/qwen3.8-27b + isotonic,spearman,0.2179,0.055,0.4221
+correctness,jury: 3 small judges + isotonic,spearman,0.3099,0.1417,0.4608
+correctness,jury: all 4 judges + isotonic,spearman,0.2753,0.1179,0.4461
+correctness,expert vs other experts,weighted_kappa,0.4559,0.3194,0.567
+correctness,allam-2-7b,weighted_kappa,0.3265,0.183,0.5023
+correctness,openai/gpt-oss-120b,weighted_kappa,0.1735,0.073,0.3144
+correctness,openai/gpt-oss-20b,weighted_kappa,0.24,0.1348,0.3615
+correctness,qwen/qwen3.8-27b,weighted_kappa,0.3092,0.1723,0.4434
+correctness,jury: 3 small judges,weighted_kappa,0.3511,0.2297,0.476
+correctness,jury: all 4 judges,weighted_kappa,0.3148,0.1791,0.4561
+correctness,crowd workers (mean of 5),weighted_kappa,0.0041,-0.1305,0.1605
+correctness,allam-2-7b + isotonic,weighted_kappa,0.1382,0.0108,0.2946
+correctness,openai/gpt-oss-120b + isotonic,weighted_kappa,-0.0046,-0.0659,0.0874
+correctness,openai/gpt-oss-20b + isotonic,weighted_kappa,0.2279,0.1558,0.2798
+correctness,qwen/qwen3.8-27b + isotonic,weighted_kappa,0.0783,-0.0247,0.1888
+correctness,jury: 3 small judges + isotonic,weighted_kappa,0.1281,0.0579,0.2071
+correctness,jury: all 4 judges + isotonic,weighted_kappa,0.1585,0.058,0.2361
+correctness,expert vs other experts,length_partial_spearman,0.0166,-0.0322,0.0535
+correctness,allam-2-7b,length_partial_spearman,0.0263,-0.1901,0.2623
+correctness,openai/gpt-oss-120b,length_partial_spearman,0.165,-0.0615,0.5215
+correctness,openai/gpt-oss-20b,length_partial_spearman,0.199,-0.0249,0.533
+correctness,qwen/qwen3.8-27b,length_partial_spearman,0.2374,0.04,0.4359
+correctness,jury: 3 small judges,length_partial_spearman,0.2034,-0.0175,0.4828
+correctness,jury: all 4 judges,length_partial_spearman,0.2005,-0.0208,0.5065
+correctness,crowd workers (mean of 5),length_partial_spearman,-0.0944,-0.3134,0.1555
+correctness,expert vs other experts,summary_level_spearman,0.5293,0.4632,0.6127
+correctness,allam-2-7b,summary_level_spearman,0.3751,0.2346,0.5239
+correctness,openai/gpt-oss-120b,summary_level_spearman,0.3732,0.2128,0.5375
+correctness,openai/gpt-oss-20b,summary_level_spearman,0.3934,0.2405,0.4869
+correctness,qwen/qwen3.8-27b,summary_level_spearman,0.4264,0.2029,0.579
+correctness,jury: 3 small judges,summary_level_spearman,0.4285,0.2471,0.5509
+correctness,jury: all 4 judges,summary_level_spearman,0.3735,0.2039,0.5072
+correctness,crowd workers (mean of 5),summary_level_spearman,0.0248,-0.1158,0.148

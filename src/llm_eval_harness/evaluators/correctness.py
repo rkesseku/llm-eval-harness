@@ -9,11 +9,9 @@ semantic correctness on a 1-5 scale and explain its reasoning.
 
 from __future__ import annotations
 
-import json
-import re
 from textwrap import dedent
 
-from llm_eval_harness.evaluators.base import Evaluator, JudgeOutput
+from llm_eval_harness.evaluators.base import Evaluator, JudgeOutput, parse_judge_json
 from llm_eval_harness.llm_client import LLMClient
 from llm_eval_harness.models import TestCase, Verdict
 
@@ -51,11 +49,14 @@ class CorrectnessEvaluator(Evaluator):
         judge_client: LLMClient,
         *,
         pass_threshold: float = DEFAULT_PASS_THRESHOLD,
+        max_tokens: int = 200,
     ) -> None:
         if not 0.0 <= pass_threshold <= 1.0:
             raise ValueError("pass_threshold must be in [0, 1]")
         self._client = judge_client
         self._pass_threshold = pass_threshold
+        # Reasoning judges spend completion tokens before answering, so the cap is configurable.
+        self._max_tokens = max_tokens
 
     def _evaluate(self, test_case: TestCase, actual_output: str) -> JudgeOutput:
         if test_case.expected_output is None:
@@ -79,7 +80,7 @@ class CorrectnessEvaluator(Evaluator):
             system=GRADER_SYSTEM_PROMPT,
             user=user_prompt,
             temperature=0.0,  # deterministic grading
-            max_tokens=200,
+            max_tokens=self._max_tokens,
         )
 
         score_raw, reasoning = self._parse_grader_output(completion.text)
@@ -91,28 +92,10 @@ class CorrectnessEvaluator(Evaluator):
             verdict=verdict,
             reasoning=reasoning,
             tokens_used=completion.total_tokens,
+            details={"raw_score": score_raw, "judge_model": completion.model},
         )
 
     @staticmethod
     def _parse_grader_output(text: str) -> tuple[int, str]:
-        """Extract score and reasoning from the grader's JSON response.
-
-        Robust to stray markdown fences or surrounding whitespace.
-        """
-        cleaned = text.strip()
-        # Strip markdown fences if present (defensive against grader misbehavior).
-        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.MULTILINE)
-
-        try:
-            data = json.loads(cleaned)
-        except json.JSONDecodeError as exc:
-            raise ValueError(
-                f"Grader returned non-JSON output: {text!r}"
-            ) from exc
-
-        score = int(data["score"])
-        if score < 1 or score > 5:
-            raise ValueError(f"Grader returned out-of-range score: {score}")
-
-        reasoning = str(data.get("reasoning", "")).strip()
-        return score, reasoning
+        """Extract score and reasoning from the grader's JSON response."""
+        return parse_judge_json(text)

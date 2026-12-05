@@ -1,0 +1,206 @@
+---
+bibliography: references.bib
+csl: apa.csl
+citeproc: true
+link-citations: true
+link-bibliography: true
+linkcolor: "#1f4e9e"
+format:
+  typst:
+    papersize: us-letter
+    margin: {x: 1in, top: 1in, bottom: 0.95in}
+    fontsize: 10.5pt
+    mainfont: "Libertinus Serif"
+    section-numbering: "1.1"
+    toc: false
+---
+
+```{=typst}
+#set text(font: "Libertinus Serif", size: 10.5pt, hyphenate: true, lang: "en")
+#set par(justify: true, leading: 0.6em, spacing: 0.95em, first-line-indent: (amount: 1.2em, all: false))
+#show raw: set text(font: "DejaVu Sans Mono", size: 8.6pt)
+#show link: set text(fill: rgb("#1a3d7c"))
+#show cite: set text(fill: rgb("#1a3d7c"))
+#show <refs>: set par(hanging-indent: 0.5in, first-line-indent: 0pt, justify: false)
+#set bibliography(title: "References")
+#show bibliography: set text(size: 9.5pt)
+#show bibliography: set par(justify: false)
+// Headings: black, numbered, compact
+#show heading: set text(fill: black)
+#show heading.where(level: 1): it => block(above: 1.35em, below: 0.7em)[#set text(size: 12pt, weight: "bold"); #it]
+#show heading.where(level: 2): it => block(above: 1.1em, below: 0.55em)[#set text(size: 10.5pt, weight: "bold", style: "italic"); #it]
+#show heading.where(level: 3): it => block(above: 0.9em, below: 0.4em)[#set text(size: 10.5pt, weight: "regular", style: "italic"); #it]
+// Booktabs tables, captions above tables and below figures, 9.5pt captions with bold labels
+#set table.hline(stroke: 0.5pt)
+#show table: it => box(stroke: (top: 0.9pt, bottom: 0.9pt), it)
+#show table: set text(size: 9.3pt)
+#show table: set par(justify: false)
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 9.3pt)
+#show figure.caption: set par(justify: true, first-line-indent: 0pt)
+#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering).] #it.body]
+#set figure(gap: 0.8em)
+#show figure: set block(above: 1.3em, below: 1.3em)
+#set list(indent: 0.9em, body-indent: 0.5em)
+#set enum(indent: 0.9em, body-indent: 0.5em)
+// Running head from page 2, centered page number
+#set page(
+  header: context { if counter(page).get().first() > 1 [
+    #set text(size: 8.5pt, fill: rgb("#555555"))
+    #smallcaps[R. Kesseku] #h(1fr) #emph[LLM Evaluation Harness]
+    #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
+  ] },
+  numbering: "1",
+  footer: context {
+    set text(size: 8.5pt)
+    if counter(page).get().first() == 1 {
+      line(length: 28%, stroke: 0.4pt + rgb("#999999"))
+      v(-0.4em)
+      text(fill: rgb("#444444"))[Code, data and reproduction steps: #link("https://github.com/rkesseku/llm-eval-harness")[github.com/rkesseku/llm-eval-harness]]
+      v(-0.1em)
+    }
+    align(center, counter(page).display("1"))
+  },
+)
+#let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: false)
+  #text(weight: "bold", size: 9.6pt)[Key results] \
+  #body
+]
+// Title block
+#align(center)[
+  #set par(justify: false, first-line-indent: 0pt)
+  #v(0.2em)
+  #text(size: 16.5pt, weight: "bold")[Can You Trust an LLM Judge?]
+  #v(0.35em)
+  #text(size: 11.5pt, style: "italic")[Four free judges scored against SummEval's expert ratings, inside a CI regression gate]
+  #v(0.9em)
+  #text(size: 11pt)[Reagan Kesseku, Ph.D.]
+  #v(0.2em)
+  #text(size: 9.5pt)[Technical report. A two-page summary is in `docs/brief/brief.pdf`.]
+]
+#v(0.6em)
+#pad(x: 0.45in)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: true)
+  #align(center)[#text(weight: "bold", size: 9.6pt)[Abstract]]
+  #v(-0.2em)
+  Release gates for LLM applications increasingly rely on a second model to grade answers, which only helps if the grader agrees with the people it replaces. I ran the harness's own groundedness and correctness judges, unchanged except for a more tolerant JSON parser, with four open models on Groq's free tier, and compared their scores with the expert ratings in SummEval on 96 summaries of 6 news articles. For factual consistency, gpt-oss-20b and qwen3.8-27b ranked summaries about as closely to the experts as one expert ranks them relative to the other two (Spearman 0.81 and 0.79 against a ceiling of 0.77, intervals overlapping). On G-Eval's own within-article statistic they scored 0.78 and 0.81, above the 0.51 that GPT-4 reached on the same data set. Their exact scores agreed less well than the experts' (weighted kappa 0.71 and 0.75 against 0.91). Used as the harness's pass or fail gate, gpt-oss-20b caught 12 of the 13 summaries the experts rated unfaithful and raised 3 false alarms. For relevance, every judge fell short of both the expert ceiling (0.50) and G-Eval's 0.55, and the judges leaned toward longer summaries. A three-model jury narrowed the relevance gap but did not close it, and isotonic calibration fixed the judges' score scale without improving their rankings. Crowd workers agreed with the experts far less than any model did.
+  #v(0.3em)
+  #emph[Keywords:] LLM-as-a-judge, meta-evaluation, SummEval, inter-rater agreement, length bias, calibration, CI gates
+]
+```
+
+```{=typst}
+#keyresults[
+- Consistency (88 summaries): the best free judges match the inter-expert ceiling on ranking (gpt-oss-20b ρ 0.81, 95% CI 0.66 to 0.90, ceiling 0.77). On G-Eval's within-article statistic they reach 0.76 to 0.81, against GPT-4's published 0.51.
+- As a gate, gpt-oss-20b flags 15 summaries. 12 of them are real problems, and it misses 1 of the 13 that experts flag.
+- Relevance (96 summaries): all judges sit below the ceiling (ρ 0.34 to 0.38 against 0.50) and below G-Eval-4's 0.55. qwen3.8-27b shows a length bias (partial ρ 0.24, CI 0.04 to 0.44).
+- A jury of three small judges and isotonic calibration help on some metrics but close neither gap. Five crowd workers reach ρ 0.07 on consistency.
+- 181 offline tests pass. Every judge response is cached, so the analysis replays with no API key.
+]
+```
+
+# The problem
+
+A team that ships an LLM application wants to know, before each release, whether a prompt or model change made the answers worse. Human review is the reference standard, but it is slow and expensive, so the common shortcut is to let a second model grade the answers [@zheng2023judge]. This harness already did that. It scores correctness against a reference answer and groundedness against the retrieved context, then fails a CI job when the pass rate drops. What it could not say was whether its judges agree with people. A gate built on a judge that disagrees with human reviewers either blocks good releases or lets bad ones through, and nobody notices until users do.
+
+This report measures that agreement on a public data set with expert ratings. It asks four questions. How closely do free, open judges agree with experts, compared with how closely experts agree with each other? Do the judges reward longer summaries? Does averaging several small judges (a jury), or calibrating scores on held-out data, close any gap? And how does the result compare with published numbers on the same data?
+
+# Data and setup
+
+## SummEval
+
+SummEval [@fabbri2021summeval] has 1,600 summaries: 16 summarization systems applied to 100 CNN/DailyMail news articles. Three experts rated every summary from 1 to 5 on coherence, consistency, fluency and relevance, and five crowd workers rated them too. The annotations are MIT-licensed. Two dimensions match judges the harness already ships. *Consistency* asks whether every fact in the summary is supported by the article, which is what `GroundednessEvaluator` scores when the article is passed as the retrieved context. *Relevance* asks whether the summary keeps the important content, which is the closest match for `CorrectnessEvaluator` when the original CNN/DailyMail highlight is the reference answer. I did not change the judges' prompts. The only change to the evaluators was a more tolerant JSON parser and a configurable token budget, because reasoning models sometimes wrap their JSON in prose.
+
+`scripts/download_summeval.sh` fetches the annotation file and the article text (from the MTEB mirror) into `data/raw/`, which is not committed.
+
+## Judges and subset
+
+Groq's free tier in December 2026 offered no Llama models, so the judges were the four open models available to this account: openai/gpt-oss-120b and openai/gpt-oss-20b (reasoning effort "low"), qwen/qwen3.8-27b (reasoning hidden) and allam-2-7b. Each call ran at temperature 0 with up to 1,024 output tokens.
+
+The free tier allows 200,000 tokens per model per day, and one call costs about 900 tokens for consistency and 470 for relevance. That sized the study. I drew 25 articles at random (seed 0), had every judge work through them in article-id order, and analysed the first 6 articles that every judge finished: 6 articles × 16 systems = 96 summaries, scored on both dimensions by all four judges (768 calls). The last gpt-oss-120b run took about 11 hours, most of it spent waiting for the daily quota to refill.
+
+Every response is stored in an append-only cache keyed by a hash of the request, with no prompt text, in `docs/results/judge_cache/`. A rate limiter keeps each model under its per-minute budget and waits for the daily quota when it runs out. Running `scripts/run_summeval_judges.py --offline` rebuilds the score table from the cache alone.
+
+Eight consistency calls failed. gpt-oss-120b returned an empty reply 6 times and one call errored without a reply, and allam-2-7b once returned malformed JSON. A failed call counts against the judge in practice, but comparing judges on different summaries would be unfair, so the consistency analysis keeps the 88 summaries that every judge scored. Relevance had no failures and uses all 96.
+
+## Statistics
+
+The reference for each summary is the mean of the experts. To give judges and humans the same footing, every agreement number is computed against the mean of two experts, rotating which expert is held out and averaging over the three rotations. The *inter-expert ceiling* is the held-out expert's own agreement with the other two, computed the same way. I report Spearman's ρ and Kendall's τ for ranking, and quadratic weighted kappa on scores rounded to the nearest point for exact agreement. Length bias is the partial Spearman correlation between a judge's score and summary length in words, controlling for the expert mean. A positive value means that among summaries the experts rated alike, the judge prefers longer ones [@dubois2024length]. The comparison with G-Eval uses its own statistic: the correlation within each article between a candidate and the three-expert mean, averaged over articles.
+
+All intervals are 95% percentile intervals from 2,000 bootstrap resamples of whole articles, since summaries of the same article are not independent. Gaps to the ceiling are computed inside each resample, so their intervals account for the pairing. With only 6 articles the intervals are wide, and I read an interval that excludes zero as evidence and one that includes it as no evidence either way.
+
+Two remedies were tested. The *jury* is the mean score of the three smaller judges (gpt-oss-20b, qwen3.8-27b and allam-2-7b), and of all four, following @verga2024juries. *Isotonic calibration* fits a monotone map from judge score to expert mean, cross-fitted over five folds of articles so no summary is calibrated on its own article. SummEval rates each summary separately, so position bias in pairwise comparisons does not apply here.
+
+# Results
+
+## Agreement with experts
+
+@fig-bar shows the headline comparison and @tbl-main the main numbers. For consistency the three larger judges are statistically indistinguishable from the ceiling on ranking. gpt-oss-20b scored ρ 0.81 against a ceiling of 0.77, a gap of +0.05 (95% CI −0.06 to 0.11). qwen3.8-27b's gap was +0.03 (−0.05 to 0.11) and gpt-oss-120b's was −0.01 (−0.11 to 0.07). The larger gpt-oss model did no better than the smaller one. allam-2-7b was far behind at 0.43, because it gave a 4 to 67 of the 88 summaries.
+
+| | Consistency ρ | Consistency κ | Relevance ρ | Relevance κ | Length, relevance |
+|:------------|:-----:|:-----:|:-----:|:-----:|:-----:|
+| One expert vs the other two | 0.77 (0.65, 0.84) | 0.91 (0.84, 0.94) | 0.50 (0.40, 0.61) | 0.46 (0.32, 0.57) | 0.02 (−0.03, 0.05) |
+| gpt-oss-120b | 0.75 (0.57, 0.87) | 0.71 (0.36, 0.88) | 0.34 (0.20, 0.47) | 0.17 (0.07, 0.31) | 0.17 (−0.06, 0.52) |
+| gpt-oss-20b | **0.81** (0.66, 0.90) | 0.71 (0.31, 0.89) | 0.35 (0.26, 0.44) | 0.24 (0.13, 0.36) | 0.20 (−0.02, 0.53) |
+| qwen3.8-27b | 0.79 (0.68, 0.87) | 0.75 (0.52, 0.88) | 0.38 (0.18, 0.51) | 0.31 (0.17, 0.44) | 0.24 (0.04, 0.44) |
+| allam-2-7b | 0.43 (0.28, 0.62) | 0.42 (0.18, 0.58) | 0.35 (0.16, 0.54) | 0.33 (0.18, 0.50) | 0.03 (−0.19, 0.26) |
+| Jury of 3 small judges | 0.69 (0.58, 0.83) | **0.80** (0.57, 0.93) | **0.41** (0.24, 0.51) | **0.35** (0.23, 0.48) | 0.20 (−0.02, 0.48) |
+| Crowd workers (mean of 5) | 0.07 (−0.11, 0.26) | 0.03 (−0.08, 0.18) | 0.03 (−0.09, 0.15) | 0.00 (−0.13, 0.16) | −0.09 (−0.31, 0.16) |
+
+: Agreement with the mean of two experts, averaged over held-out experts, with 95% article-bootstrap intervals. ρ is Spearman, κ is quadratic weighted kappa on rounded scores, and the last column is the partial Spearman of score with summary length given the expert mean. Bold marks the best non-human value in each column. {#tbl-main}
+
+Ranking well is not the same as scoring alike. Weighted kappa, which counts how far apart the scores land, was 0.71 to 0.75 for the three larger judges against a ceiling of 0.91, and those gaps exclude zero (for gpt-oss-20b, −0.19, CI −0.54 to −0.04). The crosstab in @fig-scores shows why. Experts gave a perfect 5 to 70 of the 88 summaries, and the judges agreed on almost all of them, but they spread the remaining 18 across the scale differently from the experts. A judge that puts a summary at 2 when the experts say 3 ranks it correctly and still loses kappa.
+
+![Agreement with experts, computed within each article and averaged, as G-Eval reports it. Dots are judges with 95% bootstrap intervals. The ochre line and band are one expert against the other two. The dashed line is G-Eval-4 (GPT-4) on SummEval [@liu2023geval]. Consistency, 88 summaries. Relevance, 96 summaries.](figures/bar.png){#fig-bar width=100%}
+
+Relevance is harder for everyone. The experts themselves agree only moderately (ρ 0.50), and every judge falls below them, by 0.12 to 0.17. For three of the four single judges the gap interval excludes zero. The judges also disagree with the experts about the scale. gpt-oss-120b gave a 1 or 2 to 36 of the 96 summaries, while the rounded expert mean was never below 2, which puts its mean absolute error at 1.16 points.
+
+## Length bias
+
+For consistency, no judge's score depended on length once the expert rating was held fixed (all intervals include zero). For relevance, three of the four judges leaned toward longer summaries, with partial correlations of 0.17 to 0.24. Only qwen3.8-27b's interval excludes zero (0.04 to 0.44), but the pattern is consistent across the gpt-oss models and the jury. The experts show no such lean (0.02). A gate that rewards relevance would therefore drift toward longer outputs across releases.
+
+![Groundedness scores against the expert consistency rating (mean of three, rounded), counts of summaries. Experts gave 70 of 88 summaries a 5, and the judges agree on nearly all of them. The disagreements are in how the remaining 18 are spread.](figures/scores.png){#fig-scores width=100%}
+
+## Juries and calibration
+
+The jury result depends on the task. For relevance the three-judge jury had the highest ρ (0.41) and κ (0.35) of any candidate, and its gap to the ceiling (−0.09, CI −0.28 to 0.07) included zero, as did the gaps for qwen3.8-27b and the four-judge jury. For consistency the jury ranked worse than its two stronger members when all summaries were pooled (0.69), because allam-2-7b's near-constant 4 shifted the average differently across articles. Within articles the jury matched the ceiling (0.81), and its exact agreement was the best of any candidate (κ 0.80). Adding gpt-oss-120b to the jury did not help either task.
+
+Isotonic calibration did what calibration can do. It moved the scores onto the experts' scale, cutting gpt-oss-120b's relevance error from 1.16 to 0.55 points. It did not improve ranking. With 6 articles split into 5 folds, the fitted maps differed from fold to fold and merged scores into ties, so rank agreement fell (for gpt-oss-20b on consistency, from 0.81 to 0.50). For consistency, where the raw scale was already close, calibration left the error unchanged (0.30 to 0.31 points for gpt-oss-20b).
+
+## The known bar
+
+G-Eval [@liu2023geval] scored SummEval with GPT-4, using a chain-of-thought prompt and probability-weighted scores, and reported within-article Spearman correlations of 0.507 for consistency and 0.547 for relevance with the expert mean. On the same statistic, gpt-oss-20b reached 0.78 (0.64 to 0.88), qwen3.8-27b 0.81 (0.70 to 0.90) and gpt-oss-120b 0.76 (0.62 to 0.89) for consistency, all with intervals above 0.507. For relevance they reached 0.37 to 0.43, below 0.547. The upper ends of the qwen3.8-27b and jury intervals (0.58 and 0.55) reach G-Eval's value, and the gpt-oss-20b interval (0.24 to 0.49) does not. The comparison is indicative rather than exact. G-Eval used all 100 articles and its own prompts, and this study used 6 articles and the harness's unchanged judges. The direction is still clear: on faithfulness, today's free open models match or beat what GPT-4 managed in 2023, and on relevance they do not.
+
+## Crowd workers
+
+The five crowd ratings per summary agreed with the experts much less than any model did (ρ 0.07 for consistency, 0.03 for relevance). This repeats the finding of @fabbri2021summeval that crowd ratings on this data set are unreliable. For a team choosing between paying crowd workers and running a judge, it is the strongest result in this report.
+
+# What it means for the gate
+
+The harness's groundedness gate fails a summary when its normalized score is below 0.8, which on the 1 to 5 scale means any score under 5. Counting a summary as unfaithful when the expert mean is below 4, 13 of the 88 summaries (15%) should fail. gpt-oss-20b failed 15 of them: 12 real problems and 3 false alarms, missing 1. qwen3.8-27b caught the same 12 with 5 false alarms, and gpt-oss-120b caught 11 with 5. allam-2-7b failed 73 summaries, which would make the gate useless, and the jury mean inherits that, since one 4 from allam-2-7b pulls the mean below 5. A jury used as a gate needs a vote rule, not a plain mean.
+
+So a team can use a free judge as a faithfulness gate today, choosing gpt-oss-20b or qwen3.8-27b, and should treat its relevance scores as a rough signal, check them for a length trend, and keep a person in the loop for that dimension.
+
+# The harness
+
+The study runs on the existing harness rather than a separate script. A YAML suite defines the cases, a system-under-test client, a grader client and the evaluators. `EvalRunner` runs every case through every evaluator and records latency and tokens. A gate compares the summary with absolute thresholds and a committed baseline and exits with 0 (pass), 1 (violation) or 2 (usage error), so CI can block a merge. Safety checks for PII, refusals and prompt injection [@greshake2023] are rule-based, with checksum validation to keep false alarms down. Groundedness is the standard hallucination check for retrieval-augmented generation [@lewis2020rag].
+
+This work added two client wrappers, both of which satisfy the same `LLMClient` protocol. `CachedLLMClient` stores responses on disk and can replay them offline, and `RateLimitedLLMClient` keeps a rolling per-minute token budget and handles HTTP 429 responses. The `meta` package loads SummEval, runs the judges and computes the agreement statistics.
+
+The gate itself was checked earlier with scripted clients. The unmodified example suite passes, and four injected regressions (slower answers, costlier answers, a leaked email and phone number, and latency above a hard ceiling) each fail it with a report that names the metric that moved. On a small, self-written labeled set of 33 texts, the safety checks made no errors. Those numbers come from `docs/brief/run_experiments.py`. All 181 tests run offline in CI on Python 3.10 to 3.12.
+
+# Limitations
+
+Six articles is a small sample. The intervals are wide, and a gap of 0.1 in ρ is within noise for most comparisons here. The first 6 articles were chosen by quota, not by content, and the article ids are content hashes, so the order is unrelated to the ratings. Consistency ratings are heavily skewed toward 5, which makes kappa sensitive to a handful of summaries. The comparison with G-Eval differs in prompts, scoring method and sample. The four judges are the models one free account could reach in December 2026, and results for other models or other tasks may differ. I did not tune the judges' prompts, which leaves room to improve relevance in particular.
+
+# How to reproduce
+
+The README lists the commands. In short, `scripts/run_summeval_judges.py --offline` rebuilds the score table from the committed cache (it needs the raw data from `scripts/download_summeval.sh` to match responses to summaries), `scripts/analyze_summeval.py` computes every statistic in this report, and `docs/brief/make_figures.R` draws the figures. Without `--offline`, the first script calls Groq for any cache misses and needs `GROQ_API_KEY`.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
